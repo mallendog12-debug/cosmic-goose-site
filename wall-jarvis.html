@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta http-equiv="refresh" content="1800" />
     <link rel="icon" href="data:," />
-    <title>Allen Family HQ</title>
+    <title>Allen Family HQ (Lite)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -1103,6 +1103,28 @@
         .screen, .poster-wrap { transition: none; }
       }
       </style>
+  
+    <style id="ultra-light">
+      /* ULTRA-LIGHT WALL EDITION (DAKboard-class hardware):
+         no backdrop blur, no animation, no transitions, no glow
+         shadows, no scanlines, solid panels, flat background.
+         Content, layout, clock, rotation timing unchanged. */
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        filter: none !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        will-change: auto !important;
+      }
+      body { background: #050816 !important; }
+      body::after { display: none !important; }
+      #dustCanvas { display: none !important; }
+      :root { --card: #0a1123; }
+      .wx-rays-disc, .wx-glow-orb, .wx-blob, .wx-flash { display: none !important; }
+    </style>
   </head>
   <body>
     <canvas id="dustCanvas" aria-hidden="true"></canvas>
@@ -1283,7 +1305,7 @@
       <div class="poster-clock" id="posterClock">--:--</div>
       <div class="poster-wrap" id="posterWrap">
         <div class="poster-frame">
-          <img id="posterImg" src="posters/hq-634d799b04.webp" alt="Super Annie movie poster" />
+          <img id="posterImg" src="posters-lite/hq-634d799b04.webp" alt="Super Annie movie poster" />
         </div>
         <div class="poster-meta">
           <div class="poster-kicker">Now Showing</div>
@@ -1992,27 +2014,27 @@
         var clockEl = document.getElementById('posterClock');
         if (!main || !screen || !img) return;
         var POSTERS = [
-          { src: 'posters/hq-634d799b04.webp', title: 'Super Annie', tag: 'She came. She jumped. She conquered the living room!', stars: 'Starring Annie Allen \u00B7 with Pickles as himself', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'Super Annie movie poster' },
-          { src: 'posters/hq-281511d43f.webp', title: 'Little Bruiser', tag: "Don't let the pacifier fool you!", stars: 'Starring The Bruiser \u00B7 with the Big Guy in the Beanie', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'Little Bruiser movie poster' },
-          { src: 'posters/hq-2894d3d98a.webp', title: 'Partners in Crime', tag: 'A sunny day adventure in the back of beyond, in glorious color!', stars: 'Starring Annie Allen and Pickles', accent: '#a78bfa', glow: 'rgba(167, 139, 250, 0.45)', alt: 'Partners in Crime movie poster' },
-          { src: 'posters/hq-6b63638b55.webp', title: 'The Man and the Cat', tag: 'One couch. Zero personal space.', stars: 'Starring Mike Allen and Aubrey', accent: '#fb923c', glow: 'rgba(251, 146, 60, 0.45)', alt: 'The Man and the Cat movie poster' },
-          { src: 'posters/hq-cf8e93cfed.webp', title: 'The Nice List', tag: 'She came prepared.', stars: 'Starring Annie Allen', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'The Nice List movie poster' },
-          { src: 'posters/hq-42b9406667.webp', title: 'The Last DJ', tag: 'Running down a dream. Mostly napping.', stars: 'Starring Aubrey the Cat', accent: '#a78bfa', glow: 'rgba(167, 139, 250, 0.45)', alt: 'The Last DJ movie poster' },
-          { src: 'posters/hq-b640b77751.webp', title: 'The Decorator', tag: 'She takes Christmas very seriously.', stars: 'Starring Heather Allen', accent: '#fb923c', glow: 'rgba(251, 146, 60, 0.45)', alt: 'The Decorator movie poster' },
-          { src: 'posters/hq-37d9aeeaba.webp', title: 'My Bodyguard', tag: '95 pounds of loyalty.', stars: 'Starring Annie Allen and Pickles', accent: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', alt: 'My Bodyguard movie poster' },
-          { src: 'posters/hq-aa8cee2207.webp', title: 'The Big Sister', tag: 'Promotion earned.', stars: 'Starring Annie Allen', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'The Big Sister movie poster' },
-          { src: 'posters/hq-a45e195880.webp', title: 'Nine', tag: 'Make a wish.', stars: 'Starring Annie Allen', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'Nine movie poster' },
-          { src: 'posters/hq-04be470fb7.webp', title: 'The Night Watch', tag: 'He takes the best seat in the house.', stars: 'Starring Pickles', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'The Night Watch movie poster' },
-          { src: 'posters/hq-aef2bb329c.webp', title: 'The Sleepover', tag: 'Some bodyguards work the night shift.', stars: 'Starring Annie Allen and Pickles', accent: '#a78bfa', glow: 'rgba(167, 139, 250, 0.45)', alt: 'The Sleepover movie poster' },
-          { src: 'posters/hq-94af00d3b1.webp', title: 'The Fiesta', tag: 'One candle. Zero mercy.', stars: 'Starring Annie Allen', accent: '#fb923c', glow: 'rgba(251, 146, 60, 0.45)', alt: 'The Fiesta movie poster' },
-          { src: 'posters/hq-64e3a164c8.webp', title: 'Champions', tag: 'Gold looks good on them.', stars: 'Starring The Clarkstown Girls', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'Champions movie poster' },
-          { src: 'posters/hq-fcf6e908bd.webp', title: 'Head of the House', tag: 'She runs this place from the top.', stars: 'Starring Mike Allen and Aubrey', accent: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', alt: 'Head of the House movie poster' },
-          { src: 'posters/hq-550a7f1577.webp', title: 'Mini Boss', tag: 'School is just her day job.', stars: 'Starring Annie Allen', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'Mini Boss movie poster' },
-          { src: 'posters/hq-9fe9489ca0.webp', title: 'Under the Lights', tag: 'Friday nights belong to them.', stars: 'Starring Liverpool FC', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'Under the Lights movie poster' }
+          { src: 'posters-lite/hq-634d799b04.webp', title: 'Super Annie', tag: 'She came. She jumped. She conquered the living room!', stars: 'Starring Annie Allen \u00B7 with Pickles as himself', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'Super Annie movie poster' },
+          { src: 'posters-lite/hq-281511d43f.webp', title: 'Little Bruiser', tag: "Don't let the pacifier fool you!", stars: 'Starring The Bruiser \u00B7 with the Big Guy in the Beanie', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'Little Bruiser movie poster' },
+          { src: 'posters-lite/hq-2894d3d98a.webp', title: 'Partners in Crime', tag: 'A sunny day adventure in the back of beyond, in glorious color!', stars: 'Starring Annie Allen and Pickles', accent: '#a78bfa', glow: 'rgba(167, 139, 250, 0.45)', alt: 'Partners in Crime movie poster' },
+          { src: 'posters-lite/hq-6b63638b55.webp', title: 'The Man and the Cat', tag: 'One couch. Zero personal space.', stars: 'Starring Mike Allen and Aubrey', accent: '#fb923c', glow: 'rgba(251, 146, 60, 0.45)', alt: 'The Man and the Cat movie poster' },
+          { src: 'posters-lite/hq-cf8e93cfed.webp', title: 'The Nice List', tag: 'She came prepared.', stars: 'Starring Annie Allen', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'The Nice List movie poster' },
+          { src: 'posters-lite/hq-42b9406667.webp', title: 'The Last DJ', tag: 'Running down a dream. Mostly napping.', stars: 'Starring Aubrey the Cat', accent: '#a78bfa', glow: 'rgba(167, 139, 250, 0.45)', alt: 'The Last DJ movie poster' },
+          { src: 'posters-lite/hq-b640b77751.webp', title: 'The Decorator', tag: 'She takes Christmas very seriously.', stars: 'Starring Heather Allen', accent: '#fb923c', glow: 'rgba(251, 146, 60, 0.45)', alt: 'The Decorator movie poster' },
+          { src: 'posters-lite/hq-37d9aeeaba.webp', title: 'My Bodyguard', tag: '95 pounds of loyalty.', stars: 'Starring Annie Allen and Pickles', accent: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', alt: 'My Bodyguard movie poster' },
+          { src: 'posters-lite/hq-aa8cee2207.webp', title: 'The Big Sister', tag: 'Promotion earned.', stars: 'Starring Annie Allen', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'The Big Sister movie poster' },
+          { src: 'posters-lite/hq-a45e195880.webp', title: 'Nine', tag: 'Make a wish.', stars: 'Starring Annie Allen', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'Nine movie poster' },
+          { src: 'posters-lite/hq-04be470fb7.webp', title: 'The Night Watch', tag: 'He takes the best seat in the house.', stars: 'Starring Pickles', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'The Night Watch movie poster' },
+          { src: 'posters-lite/hq-aef2bb329c.webp', title: 'The Sleepover', tag: 'Some bodyguards work the night shift.', stars: 'Starring Annie Allen and Pickles', accent: '#a78bfa', glow: 'rgba(167, 139, 250, 0.45)', alt: 'The Sleepover movie poster' },
+          { src: 'posters-lite/hq-94af00d3b1.webp', title: 'The Fiesta', tag: 'One candle. Zero mercy.', stars: 'Starring Annie Allen', accent: '#fb923c', glow: 'rgba(251, 146, 60, 0.45)', alt: 'The Fiesta movie poster' },
+          { src: 'posters-lite/hq-64e3a164c8.webp', title: 'Champions', tag: 'Gold looks good on them.', stars: 'Starring The Clarkstown Girls', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'Champions movie poster' },
+          { src: 'posters-lite/hq-fcf6e908bd.webp', title: 'Head of the House', tag: 'She runs this place from the top.', stars: 'Starring Mike Allen and Aubrey', accent: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', alt: 'Head of the House movie poster' },
+          { src: 'posters-lite/hq-550a7f1577.webp', title: 'Mini Boss', tag: 'School is just her day job.', stars: 'Starring Annie Allen', accent: '#ef4444', glow: 'rgba(239, 68, 68, 0.45)', alt: 'Mini Boss movie poster' },
+          { src: 'posters-lite/hq-9fe9489ca0.webp', title: 'Under the Lights', tag: 'Friday nights belong to them.', stars: 'Starring Liverpool FC', accent: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', alt: 'Under the Lights movie poster' }
         ];
         var MAIN_MS = 40 * 1000;
         var POSTER_MS = 14 * 1000;
-        var FADE_MS = 550;
+        var FADE_MS = 0;
         var RUN = 3; // posters shown per poster-page visit
         var i;
         // Fetch AND fully decode every poster ahead of time, spread over
