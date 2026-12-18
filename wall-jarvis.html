@@ -1797,21 +1797,43 @@
         var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
                       'August', 'September', 'October', 'November', 'December'];
         function pad(n) { return (n < 10 ? '0' : '') + n; }
+        var lastClockSecond = -1;
         function tick() {
           var now = new Date();
-          var h = now.getHours();
-          var ampm = h >= 12 ? 'PM' : 'AM';
-          var h12 = h % 12; if (h12 === 0) h12 = 12;
-          clockEl.innerHTML = h12 + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()) +
-            '<span class="ampm">' + ampm + '</span>';
-          dateEl.textContent = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' +
-            now.getDate() + ', ' + now.getFullYear();
+          var sec = now.getSeconds();
+          // Only touch the DOM when the displayed second actually changes,
+          // so a late or early callback never repaints the same value.
+          if (sec !== lastClockSecond) {
+            lastClockSecond = sec;
+            var h = now.getHours();
+            var ampm = h >= 12 ? 'PM' : 'AM';
+            var h12 = h % 12; if (h12 === 0) h12 = 12;
+            clockEl.innerHTML = h12 + ':' + pad(now.getMinutes()) + ':' + pad(sec) +
+              '<span class="ampm">' + ampm + '</span>';
+            dateEl.textContent = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' +
+              now.getDate() + ', ' + now.getFullYear();
+          }
           renderCycle(now);
           renderDaily(now);
           renderPetStatus(now);
         }
+        // Self-correcting clock timer: a plain setInterval(tick, 1000)
+        // is not aligned to the real second boundary and every delay
+        // (busy main thread from the dust canvas, poster timers, GC)
+        // accumulates as drift, so the display lags and then jumps,
+        // which reads as seconds skipping. Recompute the delay from
+        // Date.now() on every tick so the next update always lands
+        // just after the next wall-clock second rolls over, with no
+        // accumulated drift no matter how late a callback fires.
+        function scheduleTick() {
+          var delay = 1000 - (Date.now() % 1000) + 20;
+          setTimeout(function () {
+            tick();
+            scheduleTick();
+          }, delay);
+        }
         tick();
-        setInterval(tick, 1000);
+        scheduleTick();
       })();
     </script>
     <script>
