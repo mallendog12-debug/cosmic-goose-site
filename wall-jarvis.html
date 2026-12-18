@@ -48,14 +48,16 @@
           linear-gradient(165deg, var(--bg) 0%, var(--bg-deep) 100%);
         background-size: auto, auto, auto, auto, auto, 52px 52px, 52px 52px, auto;
       }
-      /* faint scanline sweep over the whole wall — pure decoration */
+      /* faint scanline sweep over the whole wall — pure decoration.
+         No blend mode: mix-blend-mode forced the browser to re-composite
+         the entire screen on every repaint underneath it, which was a
+         steady drag on the clock and the page crossfades. */
       body::after {
         content: "";
         position: fixed;
         inset: 0;
         pointer-events: none;
         background: repeating-linear-gradient(0deg, rgba(255,255,255,0.016) 0 1px, transparent 1px 4px);
-        mix-blend-mode: overlay;
         z-index: 2;
       }
       /* Cosmic dust — starfield canvas behind everything */
@@ -993,7 +995,8 @@
       .screen {
         position: absolute;
         inset: 0;
-        transition: opacity 1.1s ease;
+        transition: opacity 0.8s ease;
+        will-change: opacity;
       }
       /* The off screen must be fully removed from rendering, not just
          faded: the main page's panels are translucent, so an
@@ -1005,7 +1008,7 @@
         opacity: 0;
         pointer-events: none;
         visibility: hidden;
-        transition: opacity 1.1s ease, visibility 0s linear 1.1s;
+        transition: opacity 0.8s ease, visibility 0s linear 0.8s;
       }
       /* While the poster break is up it paints above the main page, so
          the break fully replaces the dashboard instead of mixing with
@@ -1123,7 +1126,7 @@
           <div class="cycle-next" id="cycleNext" hidden></div>
         </div>
         <div class="clockbox">
-          <div id="clock">--:--:--</div>
+          <div id="clock"><span id="clockTime">--:--:--</span><span class="ampm" id="clockAmpm"></span></div>
           <div id="date">&nbsp;</div>
           <div class="status"><span class="pulse-dot" aria-hidden="true"></span>Systems Online</div>
         </div>
@@ -1312,7 +1315,8 @@
     </script>
     <script>
       (function () {
-        var clockEl = document.getElementById('clock');
+        var clockTimeEl = document.getElementById('clockTime');
+        var clockAmpmEl = document.getElementById('clockAmpm');
         var dateEl = document.getElementById('date');
         var cycleMain = document.getElementById('cycleMain');
         var cycleNext = document.getElementById('cycleNext');
@@ -1798,20 +1802,33 @@
                       'August', 'September', 'October', 'November', 'December'];
         function pad(n) { return (n < 10 ? '0' : '') + n; }
         var lastClockSecond = -1;
+        var lastAmpm = '';
+        var lastDateText = '';
         function tick() {
           var now = new Date();
           var sec = now.getSeconds();
           // Only touch the DOM when the displayed second actually changes,
           // so a late or early callback never repaints the same value.
+          // The time and AM/PM live in their own text nodes: writing
+          // textContent is a single cheap text repaint, whereas the old
+          // innerHTML rewrite re-parsed and re-laid-out the whole clock
+          // (including the styled AM/PM span) every second.
           if (sec !== lastClockSecond) {
             lastClockSecond = sec;
             var h = now.getHours();
             var ampm = h >= 12 ? 'PM' : 'AM';
             var h12 = h % 12; if (h12 === 0) h12 = 12;
-            clockEl.innerHTML = h12 + ':' + pad(now.getMinutes()) + ':' + pad(sec) +
-              '<span class="ampm">' + ampm + '</span>';
-            dateEl.textContent = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' +
+            clockTimeEl.textContent = h12 + ':' + pad(now.getMinutes()) + ':' + pad(sec);
+            if (ampm !== lastAmpm) {
+              lastAmpm = ampm;
+              clockAmpmEl.textContent = ampm;
+            }
+            var dateText = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' +
               now.getDate() + ', ' + now.getFullYear();
+            if (dateText !== lastDateText) {
+              lastDateText = dateText;
+              dateEl.textContent = dateText;
+            }
           }
           renderCycle(now);
           renderDaily(now);
@@ -1834,6 +1851,14 @@
         }
         tick();
         scheduleTick();
+        // Wall displays sleep, get occluded, or throttle timers in the
+        // background; browsers pause setTimeout while hidden, so the
+        // first tick after waking could otherwise sit on a stale second
+        // until the chain caught up. Re-sync the instant we're visible.
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { lastClockSecond = -1; tick(); }
+        });
+        window.addEventListener('focus', function () { lastClockSecond = -1; tick(); });
       })();
     </script>
     <script>
@@ -1850,6 +1875,16 @@
         var freshEl = document.getElementById('houseFresh');
         if (!wrap || !bannersEl || !doorsEl) return;
         var house = null; // last good snapshot
+        // Last HTML actually written per region: render() runs on every
+        // poll and every 30s local check, and rewriting identical
+        // innerHTML still forces a repaint of the doors strip each time.
+        // Skip the write when nothing changed.
+        var lastWritten = { banners: null, chips: null, doors: null };
+        function writeIfChanged(el, key, html) {
+          if (lastWritten[key] === html) return;
+          lastWritten[key] = html;
+          el.innerHTML = html;
+        }
         var DOOR_ORDER = ['Front door', 'Back door', 'Garage'];
         var DONE_WINDOW_MS = 30 * 60 * 1000;
         var STALE_MS = 15 * 60 * 1000;
@@ -1889,8 +1924,8 @@
               }
             }
           }
-          bannersEl.innerHTML = banners;
-          chipsEl.innerHTML = chips;
+          writeIfChanged(bannersEl, 'banners', banners);
+          writeIfChanged(chipsEl, 'chips', chips);
           // --- Doors: fixed order Front door, Back door, Garage ---
           var doorsHtml = '';
           for (var j = 0; j < DOOR_ORDER.length; j++) {
@@ -1907,7 +1942,7 @@
                 '<span class="dname">' + name + '</span><span class="dstate">&mdash;</span></div>';
             }
           }
-          doorsEl.innerHTML = doorsHtml;
+          writeIfChanged(doorsEl, 'doors', doorsHtml);
           // --- Freshness: dim everything once the snapshot is ~15 min old ---
           if (house && house.generated_at) {
             var gen = new Date(house.generated_at);
@@ -1980,9 +2015,22 @@
         var FADE_MS = 550;
         var RUN = 3; // posters shown per poster-page visit
         var i;
-        for (i = 0; i < POSTERS.length; i++) {
-          var pre = new Image();
-          pre.src = POSTERS[i].src;
+        // Fetch AND fully decode every poster ahead of time, spread over
+        // idle moments after the page settles. Fetching alone left the
+        // (expensive, main-thread) image decode to happen at swap time,
+        // mid-fade — that decode stall was a visible hitch in every
+        // poster-to-poster transition and could eat a clock second.
+        function warmPosters() {
+          for (var k = 0; k < POSTERS.length; k++) {
+            var pre = new Image();
+            pre.src = POSTERS[k].src;
+            if (pre.decode) pre.decode().catch(function () {});
+          }
+        }
+        if (window.requestIdleCallback) {
+          window.requestIdleCallback(warmPosters, { timeout: 5000 });
+        } else {
+          setTimeout(warmPosters, 2000);
         }
         // Dots track position within the current run of 3, not the library.
         // The markup already shows the first poster, so mark its dot on.
@@ -2056,7 +2104,7 @@
           hideTimer = setTimeout(function () {
             screen.style.display = 'none';
             hideTimer = null;
-          }, 1200);
+          }, 900);
           timer = setTimeout(showPosters, MAIN_MS);
         }
         // No poster rendering or cycling while the main page is up: the
@@ -2064,8 +2112,12 @@
         // baked-in first poster, and stays untouched until the first
         // break, when showPosters() picks the run and brings it in.
         timer = setTimeout(showPosters, MAIN_MS);
+        var lastPosterMinute = -1;
         function posterTick() {
           var now = new Date();
+          var minute = now.getHours() * 60 + now.getMinutes();
+          if (minute === lastPosterMinute) return;
+          lastPosterMinute = minute;
           var h = now.getHours();
           var ap = h >= 12 ? 'PM' : 'AM';
           h = h % 12; if (h === 0) h = 12;
@@ -2078,14 +2130,21 @@
     </script>
     <script>
       // Cosmic dust: scattered stars + soft nebula dust in purple / red / yellow.
-      // Static field with a very gentle twinkle; respects reduced-motion.
+      // Painted ONCE as a static field — deliberately no animation loop.
+      // The old version redrew this full-screen canvas on every
+      // requestAnimationFrame (~60x/sec). Because every panel uses
+      // backdrop-filter: blur() over this canvas, each canvas repaint
+      // forced the browser to re-blur the whole dashboard, all the time.
+      // That constant main-thread/GPU load is what made the clock's
+      // seconds stutter and the page crossfades hitch on the wall's
+      // modest hardware. A static canvas costs nothing after the first
+      // paint; the stars keep their varied sizes/alphas so the field
+      // still reads as deep dust, and the weather panel keeps the page's
+      // motion. Repaints only on resize.
       (function () {
         var canvas = document.getElementById('dustCanvas');
         if (!canvas) return;
         var ctx = canvas.getContext('2d');
-        var stars = [];
-        var W = 0, H = 0;
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var COLORS = [
           [248, 250, 252], // white
           [248, 250, 252],
@@ -2095,27 +2154,10 @@
           [239, 68, 68],   // red
           [251, 146, 60]   // orange
         ];
-        function build() {
-          W = canvas.width = window.innerWidth;
-          H = canvas.height = window.innerHeight;
-          stars = [];
-          var count = Math.round((W * H) / 4200); // dense dust
-          if (count < 180) count = 180;
-          if (count > 520) count = 520;
-          for (var i = 0; i < count; i++) {
-            var c = COLORS[Math.floor(Math.random() * COLORS.length)];
-            stars.push({
-              x: Math.random() * W,
-              y: Math.random() * H,
-              r: 0.4 + Math.random() * 1.7,
-              base: 0.25 + Math.random() * 0.65,
-              phase: Math.random() * Math.PI * 2,
-              speed: 0.25 + Math.random() * 0.7,
-              color: c
-            });
-          }
-        }
-        function drawNebula() {
+        function paint() {
+          var W = canvas.width = window.innerWidth;
+          var H = canvas.height = window.innerHeight;
+          ctx.clearRect(0, 0, W, H);
           // Soft dust clouds — very low opacity so panels stay readable
           var clouds = [
             { x: W * 0.14, y: H * 0.18, r: Math.max(W, H) * 0.28, col: '168,85,247', a: 0.055 },
@@ -2132,29 +2174,26 @@
             ctx.fillStyle = g;
             ctx.fillRect(cl.x - cl.r, cl.y - cl.r, cl.r * 2, cl.r * 2);
           }
-        }
-        function draw(t) {
-          ctx.clearRect(0, 0, W, H);
-          drawNebula();
-          for (var i = 0; i < stars.length; i++) {
-            var s = stars[i];
-            var alpha = s.base;
-            if (!reduced) alpha = s.base * (0.72 + 0.28 * Math.sin(s.phase + t * 0.001 * s.speed));
+          var count = Math.round((W * H) / 4200); // dense dust
+          if (count < 180) count = 180;
+          if (count > 520) count = 520;
+          for (var j = 0; j < count; j++) {
+            var c = COLORS[Math.floor(Math.random() * COLORS.length)];
+            var r = 0.4 + Math.random() * 1.7;
+            var alpha = 0.25 + Math.random() * 0.65;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(' + s.color[0] + ',' + s.color[1] + ',' + s.color[2] + ',' + alpha.toFixed(3) + ')';
-            if (s.r > 1.45) { ctx.shadowColor = 'rgba(' + s.color[0] + ',' + s.color[1] + ',' + s.color[2] + ',0.8)'; ctx.shadowBlur = 8; } else { ctx.shadowBlur = 0; }
+            ctx.arc(Math.random() * W, Math.random() * H, r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha.toFixed(3) + ')';
+            if (r > 1.45) { ctx.shadowColor = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.8)'; ctx.shadowBlur = 8; } else { ctx.shadowBlur = 0; }
             ctx.fill();
           }
           ctx.shadowBlur = 0;
-          if (!reduced) requestAnimationFrame(draw);
         }
-        build();
-        if (reduced) draw(0); else requestAnimationFrame(draw);
+        paint();
         var resizeTimer = null;
         window.addEventListener('resize', function () {
           clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(function () { build(); if (reduced) draw(0); }, 180);
+          resizeTimer = setTimeout(paint, 180);
         });
       })();
     </script>
