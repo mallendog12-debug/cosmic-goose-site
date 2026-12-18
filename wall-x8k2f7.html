@@ -494,6 +494,65 @@
       .day:nth-child(4) { border-color: rgba(244,63,94,0.32); } .day:nth-child(4) .dtemp { color: var(--pink); }
       .day:nth-child(5) { border-color: rgba(167,139,250,0.38); } .day:nth-child(5) .dtemp { color: var(--violet); }
 
+      /* ---------- Weather: living scene, animated icons, stats, range bars ---------- */
+      .wx-scene { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
+      .panel.weather > :not(.wx-scene) { position: relative; z-index: 1; }
+      .wx-sky { position: absolute; inset: 0; transition: background 1.2s ease; background: radial-gradient(120% 90% at 18% 0%, rgba(251,191,36,0.13), transparent 55%); }
+      .panel.weather[data-scene="partly"] .wx-sky { background: radial-gradient(120% 90% at 18% 0%, rgba(251,191,36,0.10), transparent 55%), radial-gradient(90% 70% at 85% 10%, rgba(148,163,184,0.10), transparent 60%); }
+      .panel.weather[data-scene="cloud"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(148,163,184,0.13), transparent 60%); }
+      .panel.weather[data-scene="drizzle"] .wx-sky, .panel.weather[data-scene="rain"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(56,130,246,0.13), transparent 62%), radial-gradient(80% 60% at 85% 0%, rgba(34,211,238,0.08), transparent 60%); }
+      .panel.weather[data-scene="snow"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(226,232,240,0.12), transparent 62%); }
+      .panel.weather[data-scene="storm"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(88,80,180,0.16), transparent 62%), radial-gradient(70% 55% at 80% 0%, rgba(168,85,247,0.10), transparent 60%); }
+      .wx-fx { position: absolute; inset: 0; }
+      .wx-rays-disc { position: absolute; top: -150px; left: -110px; width: 380px; height: 380px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(251,191,36,0.16) 0deg 7deg, transparent 7deg 18deg); -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%); mask-image: radial-gradient(circle, #000 0%, transparent 68%); animation: wxSpin 70s linear infinite; }
+      .wx-glow-orb { position: absolute; top: -70px; left: -30px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(251,191,36,0.30), transparent 65%); animation: wxBreathe 7s ease-in-out infinite; }
+      .wx-blob { position: absolute; border-radius: 50%; filter: blur(26px); background: rgba(148,163,184,0.16); animation: wxDrift 26s ease-in-out infinite alternate; }
+      .wx-streak { position: absolute; top: -70px; width: 2px; height: 52px; border-radius: 2px; background: linear-gradient(180deg, transparent, rgba(125,211,252,0.55)); transform: rotate(11deg); animation-name: wxFall; animation-timing-function: linear; animation-iteration-count: infinite; }
+      .wx-flake { position: absolute; top: -14px; border-radius: 50%; background: rgba(226,232,240,0.75); animation-name: wxSnowFall; animation-timing-function: linear; animation-iteration-count: infinite; }
+      .wx-flash { position: absolute; inset: 0; background: rgba(226,232,255,0.9); opacity: 0; animation: wxFlash 8s linear infinite; }
+      @keyframes wxSpin { to { transform: rotate(360deg); } }
+      @keyframes wxBreathe { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.07); } }
+      @keyframes wxDrift { from { transform: translateX(-34px); } to { transform: translateX(44px); } }
+      @keyframes wxFall { to { transform: rotate(11deg) translateY(880px); } }
+      @keyframes wxSnowFall { 0% { transform: translate(0, 0); } 25% { transform: translate(14px, 220px); } 50% { transform: translate(-10px, 440px); } 75% { transform: translate(12px, 660px); } 100% { transform: translate(0, 880px); } }
+      @keyframes wxFlash { 0%, 88%, 91%, 94%, 100% { opacity: 0; } 89% { opacity: 0.13; } 92.5% { opacity: 0.09; } }
+      /* animated condition icons (SVG groups) */
+      .wx-spin { transform-box: fill-box; transform-origin: center; animation: wxSpin 26s linear infinite; }
+      .wx-cloudp { animation: wxCloudBob 7s ease-in-out infinite; }
+      .wx-drops line { animation: wxDrop 1.15s linear infinite; }
+      .wx-drops line:nth-child(2) { animation-delay: 0.38s; }
+      .wx-drops line:nth-child(3) { animation-delay: 0.76s; }
+      .wx-flakes circle { animation: wxFlake 2.6s ease-in-out infinite; }
+      .wx-flakes circle:nth-child(2) { animation-delay: 0.7s; }
+      .wx-flakes circle:nth-child(3) { animation-delay: 1.3s; }
+      .wx-bolt { transform-box: fill-box; transform-origin: center; animation: wxBolt 3.4s linear infinite; }
+      @keyframes wxCloudBob { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(2.6px); } }
+      @keyframes wxDrop { 0% { transform: translateY(-1.5px); opacity: 0.25; } 55% { opacity: 1; } 100% { transform: translateY(3px); opacity: 0.25; } }
+      @keyframes wxFlake { 0%, 100% { transform: translateY(0); opacity: 0.55; } 50% { transform: translateY(2.6px); opacity: 1; } }
+      @keyframes wxBolt { 0%, 86%, 100% { opacity: 1; } 89% { opacity: 0.25; } 92% { opacity: 1; } 95% { opacity: 0.4; } }
+      /* pulsing live dot next to the Updated label */
+      .panel.weather h2 .sub::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--lime); box-shadow: 0 0 10px var(--lime); margin-right: 8px; vertical-align: 1px; animation: pulseGlow 2.2s ease-in-out infinite; }
+      /* stats row: feels-like / wind / humidity / precip, from the live feed */
+      .wx-stats { display: flex; gap: 10px; margin-top: 16px; }
+      .wx-stat { flex: 1; min-width: 0; background: rgba(255,255,255,0.03); border: 1px solid rgba(103,232,249,0.13); border-radius: 12px; padding: 8px 13px; }
+      .wx-stat .sl { font-size: 13.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; }
+      .wx-stat .sv { font-family: "Orbitron", sans-serif; font-weight: 700; font-size: 25px; margin-top: 3px; white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+      .wx-stat .sv .unit { font-size: 14px; font-weight: 600; color: var(--ink-dim); letter-spacing: 0.06em; }
+      .wind-arrow { display: inline-block; color: var(--cyan); font-size: 19px; line-height: 1; }
+      /* forecast temperature range bars */
+      .day .drange { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+      .day .dlo, .day .dhi2 { font-family: "Orbitron", sans-serif; font-size: 14.5px; font-weight: 600; color: var(--ink-dim); }
+      .day .dhi2 { color: var(--ink); }
+      .day .dbar { position: relative; flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+      .day .dfill { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #fbbf24 55%, #ef4444); }
+      .day.today-card { box-shadow: 0 0 22px rgba(34,211,238,0.14), 0 0 0 1px rgba(34,211,238,0.12) inset; }
+      @media (prefers-reduced-motion: reduce) {
+        .wx-rays-disc, .wx-glow-orb, .wx-blob, .wx-streak, .wx-flake, .wx-flash,
+        .wx-spin, .wx-cloudp, .wx-drops line, .wx-flakes circle, .wx-bolt,
+        .panel.weather h2 .sub::before { animation: none; }
+        .wx-streak, .wx-flake, .wx-flash { display: none; }
+      }
+
       /* Event lists */
       .events { display: flex; flex-direction: column; gap: 8px; }
       .event .when {
@@ -1076,7 +1135,8 @@
       <div class="grid">
 
         <!-- WEATHER -->
-        <section class="panel weather" aria-label="Weather, Congers NY">
+        <section class="panel weather" id="wxPanel" data-scene="sun" aria-label="Weather, Congers NY">
+          <div class="wx-scene" aria-hidden="true"><div class="wx-sky"></div><div class="wx-fx" id="wxFx"></div></div>
           <h2>
             <span class="badge badge-sun">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#030712"/><g stroke="#030712" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></g></svg>
@@ -1107,6 +1167,7 @@
               <div class="hilo" id="wxHilo"></div>
             </div>
           </div>
+          <div class="wx-stats" id="wxStats"></div>
           <div class="forecast" id="wxForecast"></div>
         </section>
 
@@ -1405,31 +1466,109 @@
           95: ['Thunderstorms', 'storm'], 96: ['Thunderstorms', 'storm'], 99: ['Thunderstorms', 'storm']
         };
         function wxInfo(code) { return WX_LABEL[code] || ['&mdash;', 'cloud']; }
-        var WX_CLOUD = '<path d="M18 42 a12 12 0 1 1 2.5-23.8 A15 15 0 0 1 49 24 a10 10 0 0 1-2 18 Z" fill="#94a3b8"/>';
+        var WX_CLOUD = '<path class="wx-cloudp" d="M18 42 a12 12 0 1 1 2.5-23.8 A15 15 0 0 1 49 24 a10 10 0 0 1-2 18 Z" fill="#94a3b8"/>';
         function wxIcon(kind, big) {
           var open = '<svg' + (big ? ' class="sun-art"' : '') + ' viewBox="0 0 64 64" aria-hidden="true">';
           if (kind === 'sun' && big) {
-            return open + '<circle cx="32" cy="32" r="12" fill="#fbbf24"/><g stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><line x1="32" y1="5" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="59"/><line x1="5" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="59" y2="32"/><line x1="12.9" y1="12.9" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="51.1" y2="51.1"/><line x1="12.9" y1="51.1" x2="17.8" y2="46.2"/><line x1="46.2" y1="17.8" x2="51.1" y2="12.9"/></g><circle cx="28" cy="30" r="1.8" fill="#030712"/><circle cx="36" cy="30" r="1.8" fill="#030712"/><path d="M27.5 35.5 Q32 39 36.5 35.5" stroke="#030712" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+            return open + '<circle cx="32" cy="32" r="12" fill="#fbbf24"/><g class="wx-spin" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><line x1="32" y1="5" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="59"/><line x1="5" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="59" y2="32"/><line x1="12.9" y1="12.9" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="51.1" y2="51.1"/><line x1="12.9" y1="51.1" x2="17.8" y2="46.2"/><line x1="46.2" y1="17.8" x2="51.1" y2="12.9"/></g><circle cx="28" cy="30" r="1.8" fill="#030712"/><circle cx="36" cy="30" r="1.8" fill="#030712"/><path d="M27.5 35.5 Q32 39 36.5 35.5" stroke="#030712" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
           }
           if (kind === 'sun') {
-            return open + '<circle cx="32" cy="32" r="11" fill="#fbbf24"/><g stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><line x1="32" y1="7" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="57"/><line x1="7" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="57" y2="32"/><line x1="14.3" y1="14.3" x2="18.5" y2="18.5"/><line x1="45.5" y1="45.5" x2="49.7" y2="49.7"/><line x1="14.3" y1="49.7" x2="18.5" y2="45.5"/><line x1="45.5" y1="18.5" x2="49.7" y2="14.3"/></g></svg>';
+            return open + '<circle cx="32" cy="32" r="11" fill="#fbbf24"/><g class="wx-spin" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><line x1="32" y1="7" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="57"/><line x1="7" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="57" y2="32"/><line x1="14.3" y1="14.3" x2="18.5" y2="18.5"/><line x1="45.5" y1="45.5" x2="49.7" y2="49.7"/><line x1="14.3" y1="49.7" x2="18.5" y2="45.5"/><line x1="45.5" y1="18.5" x2="49.7" y2="14.3"/></g></svg>';
           }
           if (kind === 'partly') {
-            return open + '<circle cx="25" cy="22" r="8.5" fill="#fbbf24"/><g stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"><line x1="25" y1="5.5" x2="25" y2="9.5"/><line x1="8" y1="22" x2="12" y2="22"/><line x1="13" y1="10" x2="15.8" y2="12.8"/><line x1="37" y1="10" x2="34.2" y2="12.8"/></g><path d="M19 49 a11 11 0 1 1 2.3-21.7 A14 14 0 0 1 49 32 a9.5 9.5 0 0 1-2 17 Z" fill="#94a3b8"/></svg>';
+            return open + '<circle cx="25" cy="22" r="8.5" fill="#fbbf24"/><g stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"><line x1="25" y1="5.5" x2="25" y2="9.5"/><line x1="8" y1="22" x2="12" y2="22"/><line x1="13" y1="10" x2="15.8" y2="12.8"/><line x1="37" y1="10" x2="34.2" y2="12.8"/></g><path class="wx-cloudp" d="M19 49 a11 11 0 1 1 2.3-21.7 A14 14 0 0 1 49 32 a9.5 9.5 0 0 1-2 17 Z" fill="#94a3b8"/></svg>';
           }
           if (kind === 'drizzle') {
-            return open + WX_CLOUD + '<g stroke="#22d3ee" stroke-width="4" stroke-linecap="round"><line x1="26" y1="48" x2="24" y2="53"/><line x1="38" y1="48" x2="36" y2="53"/></g></svg>';
+            return open + WX_CLOUD + '<g class="wx-drops" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"><line x1="26" y1="48" x2="24" y2="53"/><line x1="38" y1="48" x2="36" y2="53"/></g></svg>';
           }
           if (kind === 'rain') {
-            return open + WX_CLOUD + '<g stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round"><line x1="22" y1="49" x2="19" y2="57"/><line x1="33" y1="49" x2="30" y2="57"/><line x1="44" y1="49" x2="41" y2="57"/></g></svg>';
+            return open + WX_CLOUD + '<g class="wx-drops" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round"><line x1="22" y1="49" x2="19" y2="57"/><line x1="33" y1="49" x2="30" y2="57"/><line x1="44" y1="49" x2="41" y2="57"/></g></svg>';
           }
           if (kind === 'snow') {
-            return open + WX_CLOUD + '<g fill="#e2e8f0"><circle cx="24" cy="51" r="2.4"/><circle cx="33" cy="55" r="2.4"/><circle cx="42" cy="51" r="2.4"/></g></svg>';
+            return open + WX_CLOUD + '<g class="wx-flakes" fill="#e2e8f0"><circle cx="24" cy="51" r="2.4"/><circle cx="33" cy="55" r="2.4"/><circle cx="42" cy="51" r="2.4"/></g></svg>';
           }
           if (kind === 'storm') {
-            return open + WX_CLOUD + '<path d="M34 40 L25.5 53 h5.6 L28.6 61 L38 48.5 h-5.8 L34 40z" fill="#fbbf24"/></svg>';
+            return open + WX_CLOUD + '<path class="wx-bolt" d="M34 40 L25.5 53 h5.6 L28.6 61 L38 48.5 h-5.8 L34 40z" fill="#fbbf24"/></svg>';
           }
           return open + WX_CLOUD + '</svg>';
+        }
+        // ---------- Weather scene + stats (visual life for the panel) ----------
+        // Deterministic pseudo-random so the effect field is stable across
+        // re-renders instead of reshuffling every 15-minute refresh.
+        function wxRand(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+        function wxCompass(deg) {
+          var dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+          return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+        }
+        function buildWxScene(kind) {
+          var fx = document.getElementById('wxFx');
+          if (!fx || fx.getAttribute('data-kind') === kind) return;
+          fx.setAttribute('data-kind', kind);
+          var html = '';
+          function blobs(n, topBase) {
+            for (var b = 0; b < n; b++) {
+              var w = 190 + Math.round(wxRand(b * 3 + 1) * 150);
+              html += '<div class="wx-blob" style="left:' + Math.round(wxRand(b * 7 + 2) * 74) + '%;top:' + (topBase + b * 30) + 'px;width:' + w + 'px;height:' + Math.round(w * 0.42) + 'px;animation-duration:' + (22 + b * 7) + 's"></div>';
+            }
+          }
+          function streaks(n) {
+            for (var s = 0; s < n; s++) {
+              html += '<div class="wx-streak" style="left:' + (2 + wxRand(s * 13 + 5) * 95).toFixed(1) + '%;animation-duration:' + (0.75 + wxRand(s * 17 + 3) * 0.5).toFixed(2) + 's;animation-delay:-' + (wxRand(s * 19 + 7) * 1.4).toFixed(2) + 's;opacity:' + (0.35 + wxRand(s * 23 + 11) * 0.4).toFixed(2) + '"></div>';
+            }
+          }
+          function flakes(n) {
+            for (var f = 0; f < n; f++) {
+              var sz = 3 + Math.round(wxRand(f * 29 + 13) * 4);
+              html += '<div class="wx-flake" style="left:' + (2 + wxRand(f * 31 + 17) * 95).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (6 + wxRand(f * 37 + 19) * 5).toFixed(1) + 's;animation-delay:-' + (wxRand(f * 41 + 23) * 9).toFixed(1) + 's"></div>';
+            }
+          }
+          if (kind === 'sun') {
+            html += '<div class="wx-rays-disc"></div><div class="wx-glow-orb"></div>';
+          } else if (kind === 'partly') {
+            html += '<div class="wx-glow-orb"></div>';
+            blobs(2, -46);
+          } else if (kind === 'storm') {
+            blobs(2, -50);
+            streaks(13);
+            html += '<div class="wx-flash"></div>';
+          } else if (kind === 'rain') {
+            blobs(2, -50); streaks(16);
+          } else if (kind === 'drizzle') {
+            blobs(2, -50); streaks(8);
+          } else if (kind === 'snow') {
+            blobs(2, -50); flakes(18);
+          } else {
+            blobs(3, -52);
+          }
+          fx.innerHTML = html;
+        }
+        function renderWxStats(entry, live, shown) {
+          var el = document.getElementById('wxStats');
+          if (!el) return;
+          var tiles = [];
+          if (live && typeof WX.nowFeels === 'number') {
+            tiles.push({ l: 'Feels like', v: Math.round(WX.nowFeels) + '&deg;' });
+          }
+          if (live && typeof WX.nowWind === 'number') {
+            var hasDir = typeof WX.nowWindDir === 'number';
+            var arrow = hasDir ? '<span class="wind-arrow" style="transform:rotate(' + Math.round((WX.nowWindDir + 180) % 360) + 'deg)">&#8593;</span>' : '';
+            tiles.push({ l: 'Wind', v: arrow + (hasDir ? wxCompass(WX.nowWindDir) + ' ' : '') + Math.round(WX.nowWind) + '<span class="unit">mph</span>' });
+          }
+          if (live && typeof WX.nowHum === 'number') {
+            tiles.push({ l: 'Humidity', v: Math.round(WX.nowHum) + '<span class="unit">%</span>' });
+          }
+          var snowy = entry.code === 71 || entry.code === 73 || entry.code === 75;
+          tiles.push({ l: (snowy ? 'Snow chance' : 'Rain chance') + ' today', v: entry.pop + '<span class="unit">%</span>' });
+          tiles.push({ l: 'Day swing', v: (entry.hi - entry.lo) + '&deg;' });
+          var warm = shown[0];
+          for (var i = 1; i < shown.length; i++) { if (shown[i].hi > warm.hi) warm = shown[i]; }
+          tiles.push({ l: 'Warmest ahead', v: warm.hi + '&deg;<span class="unit">' + dowShort[parseDay(warm.d).getDay()] + '</span>' });
+          tiles = tiles.slice(0, 4);
+          var html = '';
+          for (i = 0; i < tiles.length; i++) {
+            html += '<div class="wx-stat"><div class="sl">' + tiles[i].l + '</div><div class="sv">' + tiles[i].v + '</div></div>';
+          }
+          el.innerHTML = html;
         }
         function renderWeather(today) {
           var start = -1, i;
@@ -1444,9 +1583,14 @@
           document.getElementById('wxIcon').innerHTML = wxIcon(info[1], true);
           document.getElementById('wxTemp').innerHTML = (isFetchDay ? WX.nowTemp : entry.hi) + '&deg;';
           document.getElementById('wxCond').textContent = info[0];
+          var panel = document.getElementById('wxPanel');
+          if (panel) panel.setAttribute('data-scene', info[1]);
+          buildWxScene(info[1]);
           var note = '';
           if (isToday) {
-            if (entry.pop >= 30) note = 'Rain likely &middot; ' + entry.pop + '% chance';
+            if (entry.code === 71 || entry.code === 73 || entry.code === 75) note = 'Snow expected today';
+            else if (entry.code === 95 || entry.code === 96 || entry.code === 99) note = 'Storms in the area';
+            else if (entry.pop >= 30) note = 'Rain likely &middot; ' + entry.pop + '% chance';
             else if (entry.pop >= 15) note = entry.pop + '% chance of rain';
             else if (entry.code === 51 || entry.code === 53 || entry.code === 55) note = 'Drizzle possible today';
             else if (entry.code === 0 || entry.code === 1) note = 'Clear and calm';
@@ -1456,17 +1600,32 @@
             'High <b>' + entry.hi + '&deg;F</b> &middot; Low <b>' + entry.lo + '&deg;F</b>' +
             (note ? '<br/>' + note : '');
           document.getElementById('wxSub').textContent = 'Congers, NY · Updated ' + WX.fetchedLabel;
+          var shown = [];
+          for (i = start; i < Math.min(start + 5, WX.days.length); i++) shown.push(WX.days[i]);
+          renderWxStats(entry, isFetchDay, shown);
+          var wkLo = shown[0].lo, wkHi = shown[0].hi;
+          for (i = 1; i < shown.length; i++) {
+            if (shown[i].lo < wkLo) wkLo = shown[i].lo;
+            if (shown[i].hi > wkHi) wkHi = shown[i].hi;
+          }
+          var span = Math.max(wkHi - wkLo, 1);
           var html = '';
-          for (i = start; i < Math.min(start + 5, WX.days.length); i++) {
-            var d = WX.days[i];
+          for (i = 0; i < shown.length; i++) {
+            var d = shown[i];
             var dt = parseDay(d.d);
             var di = wxInfo(d.code);
-            html += '<div class="day"><div class="dow">' +
-              (dt.getTime() === today.getTime() ? 'Today' : dowShort[dt.getDay()]) +
+            var isT = dt.getTime() === today.getTime();
+            var left = ((d.lo - wkLo) / span * 100).toFixed(1);
+            var width = Math.max((d.hi - d.lo) / span * 100, 6).toFixed(1);
+            html += '<div class="day' + (isT ? ' today-card' : '') + '"><div class="dow">' +
+              (isT ? 'Today' : dowShort[dt.getDay()]) +
               '</div><div class="dnum">' + monShort[dt.getMonth()] + ' ' + dt.getDate() + '</div>' +
               wxIcon(di[1], false) +
               '<div class="dtemp">' + d.hi + '&deg;</div>' +
-              '<div class="ddesc">' + di[0] + '</div></div>';
+              '<div class="ddesc">' + di[0] + (d.pop >= 20 ? ' &middot; ' + d.pop + '%' : '') + '</div>' +
+              '<div class="drange"><span class="dlo">' + d.lo + '&deg;</span>' +
+              '<span class="dbar"><span class="dfill" style="left:' + left + '%;width:' + width + '%"></span></span>' +
+              '<span class="dhi2">' + d.hi + '&deg;</span></div></div>';
           }
           document.getElementById('wxForecast').innerHTML = html;
         }
@@ -1482,9 +1641,9 @@
         var wxRetryTimer = null;
         function fetchLiveWeather() {
           var url = 'https://api.open-meteo.com/v1/forecast?latitude=41.1456&longitude=-73.9457' +
-            '&current=temperature_2m,weather_code' +
+            '&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m' +
             '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-            '&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=10';
+            '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=10';
           fetch(url, { cache: 'no-store' })
             .then(function (r) { if (!r.ok) throw new Error('wx ' + r.status); return r.json(); })
             .then(function (data) {
@@ -1504,6 +1663,10 @@
               WX.days = days;
               WX.nowTemp = Math.round(data.current.temperature_2m);
               WX.nowCode = data.current.weather_code;
+              WX.nowFeels = (typeof data.current.apparent_temperature === 'number') ? data.current.apparent_temperature : null;
+              WX.nowHum = (typeof data.current.relative_humidity_2m === 'number') ? data.current.relative_humidity_2m : null;
+              WX.nowWind = (typeof data.current.wind_speed_10m === 'number') ? data.current.wind_speed_10m : null;
+              WX.nowWindDir = (typeof data.current.wind_direction_10m === 'number') ? data.current.wind_direction_10m : null;
               WX.nowDate = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
               var h = now.getHours();
               var ap = h >= 12 ? 'PM' : 'AM';
