@@ -2092,16 +2092,36 @@
             dots[j].className = 'pdot' + (j === p ? ' on' : '');
           }
         }
-        function showPoster() {
-          wrap.classList.add('fading');
-          setTimeout(function () {
-            render(run[pos], pos);
-            wrap.classList.remove('fading');
-          }, FADE_MS);
+        function showDecoded(n, p) {
+          render(n, p);
+          // Pre-decode the next poster in the run while this one shows,
+          // so the swap is instant when its turn comes.
+          if (p < run.length - 1) {
+            var nxt = new Image();
+            nxt.src = POSTERS[run[p + 1]].src;
+            if (nxt.decode) nxt.decode().catch(function () {});
+          }
           timer = setTimeout(nextPoster, POSTER_MS);
         }
+        function advanceTo(n, p) {
+          // A poster's 14 seconds start only once it is fully decoded
+          // and ready to paint. While it decodes, whatever is on screen
+          // (main page or the previous poster) simply stays up a moment
+          // longer - a poster never loses screen time to its own load.
+          var pre = new Image();
+          pre.src = POSTERS[n].src;
+          var done = false;
+          function go() {
+            if (done) return;
+            done = true;
+            showDecoded(n, p);
+          }
+          if (pre.decode) pre.decode().then(go).catch(go);
+          else { pre.onload = go; pre.onerror = go; }
+          setTimeout(go, 3000); // a stuck decode must not stall the break
+        }
         function nextPoster() {
-          if (pos < run.length - 1) { pos++; showPoster(); }
+          if (pos < run.length - 1) { pos++; advanceTo(run[pos], pos); }
           else showMain();
         }
         function showPosters() {
@@ -2116,8 +2136,7 @@
           main.setAttribute('aria-hidden', 'true');
           screen.classList.remove('page-off');
           screen.setAttribute('aria-hidden', 'false');
-          render(run[0], 0);
-          timer = setTimeout(nextPoster, POSTER_MS);
+          advanceTo(run[0], 0);
         }
         function showMain() {
           screen.classList.add('page-off');
