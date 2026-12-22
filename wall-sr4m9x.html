@@ -282,9 +282,10 @@
   tick(); setInterval(tick,10000);
 
   /* Annie cycle day — same algorithm as the live wall (anchor Thu 2026-10-15 = Day 4, school days only) */
+  var NO_SCHOOL={'2026-11-3':1,'2026-11-11':1,'2026-11-26':1,'2026-11-27':1,'2026-12-4':1,'2026-12-24':1,'2026-12-25':1,'2026-12-28':1,'2026-12-29':1,'2026-12-30':1,'2026-12-31':1,'2027-1-1':1,'2027-1-18':1};
   function schoolDaysBetween(from,to){
     var count=0, step=from<=to?1:-1, d=new Date(from.getTime());
-    while((step>0&&d<to)||(step<0&&d>to)){ d.setDate(d.getDate()+step); var dow=d.getDay(); if(dow>=1&&dow<=5) count+=step; }
+    while((step>0&&d<to)||(step<0&&d>to)){ d.setDate(d.getDate()+step); var dow=d.getDay(); var key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); if(dow>=1&&dow<=5&&!NO_SCHOOL[key]) count+=step; }
     return count;
   }
   function cycleDayFor(date){

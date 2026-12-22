@@ -1349,6 +1349,7 @@
         var lastDayKey = null;
         // Lakewood 6-day cycle: advances only on school days (Mon-Fri).
         // Verified anchor: Thursday, October 15, 2026 = Cycle Day 4.
+        var NO_SCHOOL = {'2026-11-3':1,'2026-11-11':1,'2026-11-26':1,'2026-11-27':1,'2026-12-4':1,'2026-12-24':1,'2026-12-25':1,'2026-12-28':1,'2026-12-29':1,'2026-12-30':1,'2026-12-31':1,'2027-1-1':1,'2027-1-18':1};
         function schoolDaysBetween(from, to) {
           var count = 0;
           var step = from <= to ? 1 : -1;
@@ -1356,7 +1357,8 @@
           while ((step > 0 && d < to) || (step < 0 && d > to)) {
             d.setDate(d.getDate() + step);
             var dow = d.getDay();
-            if (dow >= 1 && dow <= 5) count += step;
+            var key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+            if (dow >= 1 && dow <= 5 && !NO_SCHOOL[key]) count += step;
           }
           return count;
         }
