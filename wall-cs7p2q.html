@@ -1488,18 +1488,18 @@
         // live Open-Meteo response); fetchLiveWeather() below replaces it
         // with live data on load and retries on failure.
         var WX = {
-          fetchedLabel: 'Dec 24', nowDate: '2026-12-24', nowTemp: 59, nowCode: 63,
+          fetchedLabel: 'Dec 25', nowDate: '2026-12-25', nowTemp: 42, nowCode: 53,
           days: [
-            { d: '2026-12-24', code: 65, hi: 64, lo: 52, pop: 100 },
-            { d: '2026-12-25', code: 75, hi: 52, lo: 32, pop: 100 },
-            { d: '2026-12-26', code: 3, hi: 45, lo: 31, pop: 0 },
-            { d: '2026-12-27', code: 63, hi: 45, lo: 36, pop: 28 },
-            { d: '2026-12-28', code: 75, hi: 37, lo: 30, pop: 59 },
-            { d: '2026-12-29', code: 3, hi: 34, lo: 24, pop: 20 },
-            { d: '2026-12-30', code: 3, hi: 31, lo: 19, pop: 7 },
-            { d: '2026-12-31', code: 3, hi: 36, lo: 22, pop: 6 },
-            { d: '2027-01-01', code: 2, hi: 40, lo: 27, pop: 7 },
-            { d: '2027-01-02', code: 3, hi: 43, lo: 27, pop: 7 }
+            { d: '2026-12-25', code: 63, hi: 55, lo: 32, pop: 95 },
+            { d: '2026-12-26', code: 3, hi: 43, lo: 32, pop: 2 },
+            { d: '2026-12-27', code: 63, hi: 45, lo: 35, pop: 86 },
+            { d: '2026-12-28', code: 73, hi: 46, lo: 36, pop: 92 },
+            { d: '2026-12-29', code: 3, hi: 41, lo: 32, pop: 16 },
+            { d: '2026-12-30', code: 3, hi: 38, lo: 29, pop: 4 },
+            { d: '2026-12-31', code: 2, hi: 36, lo: 28, pop: 0 },
+            { d: '2027-01-01', code: 3, hi: 37, lo: 27, pop: 5 },
+            { d: '2027-01-02', code: 0, hi: 32, lo: 24, pop: 10 },
+            { d: '2027-01-03', code: 1, hi: 36, lo: 23, pop: 9 }
           ]
         };
         var WX_LABEL = {
@@ -1740,17 +1740,16 @@
         // Lakewood runs through Wed Dec 23, then December break; Clarkstown
         // 4G-Liverpool soccer has no games or practices Dec 17-31.
         var ANNIE_EVENTS = [
-          { d: '2026-12-24', title: 'December Break Begins', where: 'No school &middot; Soccer on winter-break pause through Dec 31' },
           { d: '2027-01-11', time: '6:45 PM', title: 'LW PTA Meeting', where: 'Lakewood ES' },
           { d: '2027-01-12', time: '8:45 AM', title: 'LW Hero Breakfast', where: 'Lakewood ES' }
         ];
         var COMING_EVENTS = [
-          { d: '2026-12-24', time: '9:30 AM', title: 'Fitness 101: 9:30 AM', where: 'Rising Legends Academy of Fitness' },
           { d: '2026-12-25', title: 'Christmas Day', where: '' },
           { d: '2026-12-27', time: '8:00 AM', title: 'Pay Orange and Rockland', where: '' },
           { d: '2026-12-29', time: '9:00 AM', title: 'LinkedIn post: Tingley New Year', where: '' },
           { d: '2027-01-01', title: 'New Year&rsquo;s Day', where: '' },
-          { d: '2027-01-01', time: '9:00 AM', title: 'LinkedIn post: Personal #6', where: '' }
+          { d: '2027-01-01', time: '9:00 AM', title: 'LinkedIn post: Personal #6', where: '' },
+          { d: '2027-01-15', time: '9:00 AM', title: 'LinkedIn post: Personal #7', where: '' }
         ];
         var FLAG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" fill="#fbbf24"/></svg>';
         function renderEventList(el, list, heroFirst, emptyWhat, emptyWhere) {
