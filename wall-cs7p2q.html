@@ -502,6 +502,7 @@
       .wx-sky { position: absolute; inset: 0; transition: background 1.2s ease; background: radial-gradient(120% 90% at 18% 0%, rgba(251,191,36,0.13), transparent 55%); }
       .panel.weather[data-scene="partly"] .wx-sky { background: radial-gradient(120% 90% at 18% 0%, rgba(251,191,36,0.10), transparent 55%), radial-gradient(90% 70% at 85% 10%, rgba(148,163,184,0.10), transparent 60%); }
       .panel.weather[data-scene="cloud"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(148,163,184,0.13), transparent 60%); }
+      .panel.weather[data-scene="moon"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(96,120,190,0.15), transparent 60%), radial-gradient(70% 50% at 82% 0%, rgba(226,232,240,0.07), transparent 60%); }
       .panel.weather[data-scene="drizzle"] .wx-sky, .panel.weather[data-scene="rain"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(56,130,246,0.13), transparent 62%), radial-gradient(80% 60% at 85% 0%, rgba(34,211,238,0.08), transparent 60%); }
       .panel.weather[data-scene="snow"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(226,232,240,0.12), transparent 62%); }
       .panel.weather[data-scene="storm"] .wx-sky { background: radial-gradient(120% 100% at 50% 0%, rgba(88,80,180,0.16), transparent 62%), radial-gradient(70% 55% at 80% 0%, rgba(168,85,247,0.10), transparent 60%); }
@@ -1512,6 +1513,26 @@
           95: ['Thunderstorms', 'storm'], 96: ['Thunderstorms', 'storm'], 99: ['Thunderstorms', 'storm']
         };
         function wxInfo(code) { return WX_LABEL[code] || ['&mdash;', 'cloud']; }
+        // Night check for the CURRENT condition only (forecast day cards keep
+        // their daytime labels). Uses today's sunrise/sunset from the live
+        // fetch when present; falls back to 7 PM - 6 AM.
+        function wxIsNight() {
+          var now = new Date();
+          if (WX.sunrise && WX.sunset) {
+            var sr = new Date(WX.sunrise), ss = new Date(WX.sunset);
+            if (!isNaN(sr.getTime()) && !isNaN(ss.getTime())) return now < sr || now >= ss;
+          }
+          var h = now.getHours();
+          return h >= 19 || h < 6;
+        }
+        function wxNowInfo(code) {
+          if (wxIsNight()) {
+            if (code === 0) return ['Clear', 'moon'];
+            if (code === 1) return ['Mostly clear', 'moon'];
+            if (code === 2) return ['Partly cloudy', 'moon'];
+          }
+          return wxInfo(code);
+        }
         var WX_CLOUD = '<path class="wx-cloudp" d="M18 42 a12 12 0 1 1 2.5-23.8 A15 15 0 0 1 49 24 a10 10 0 0 1-2 18 Z" fill="#94a3b8"/>';
         function wxIcon(kind, big) {
           var open = '<svg' + (big ? ' class="sun-art"' : '') + ' viewBox="0 0 64 64" aria-hidden="true">';
@@ -1535,6 +1556,9 @@
           }
           if (kind === 'storm') {
             return open + WX_CLOUD + '<path class="wx-bolt" d="M34 40 L25.5 53 h5.6 L28.6 61 L38 48.5 h-5.8 L34 40z" fill="#fbbf24"/></svg>';
+          }
+          if (kind === 'moon') {
+            return open + '<path d="M45 39.5 A16.5 16.5 0 1 1 24.5 19 A13 13 0 0 0 45 39.5 Z" fill="#e2e8f0"/><circle cx="48" cy="15" r="1.8" fill="#e2e8f0"/><circle cx="54" cy="25" r="1.3" fill="#e2e8f0"/></svg>';
           }
           return open + WX_CLOUD + '</svg>';
         }
@@ -1583,6 +1607,8 @@
             blobs(2, -50); streaks(8);
           } else if (kind === 'snow') {
             blobs(2, -50); flakes(18);
+          } else if (kind === 'moon') {
+            blobs(1, -52);
           } else {
             blobs(3, -52);
           }
@@ -1625,7 +1651,7 @@
           var entry = WX.days[start];
           var isToday = parseDay(entry.d).getTime() === today.getTime();
           var isFetchDay = today.getTime() === parseDay(WX.nowDate).getTime();
-          var info = wxInfo(isFetchDay ? WX.nowCode : entry.code);
+          var info = isFetchDay ? wxNowInfo(WX.nowCode) : wxInfo(entry.code);
           document.getElementById('wxIcon').innerHTML = wxIcon(info[1], true);
           document.getElementById('wxTemp').innerHTML = (isFetchDay ? WX.nowTemp : entry.hi) + '&deg;';
           document.getElementById('wxCond').textContent = info[0];
@@ -1688,7 +1714,7 @@
         function fetchLiveWeather() {
           var url = 'https://api.open-meteo.com/v1/forecast?latitude=41.1456&longitude=-73.9457' +
             '&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m' +
-            '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+            '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
             '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=10';
           fetch(url, { cache: 'no-store' })
             .then(function (r) { if (!r.ok) throw new Error('wx ' + r.status); return r.json(); })
@@ -1714,6 +1740,10 @@
               WX.nowWind = (typeof data.current.wind_speed_10m === 'number') ? data.current.wind_speed_10m : null;
               WX.nowWindDir = (typeof data.current.wind_direction_10m === 'number') ? data.current.wind_direction_10m : null;
               WX.nowDate = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+              if (data.daily.sunrise && data.daily.sunset) {
+                var tIdx = data.daily.time.indexOf(WX.nowDate);
+                if (tIdx >= 0) { WX.sunrise = data.daily.sunrise[tIdx]; WX.sunset = data.daily.sunset[tIdx]; }
+              }
               var h = now.getHours();
               var ap = h >= 12 ? 'PM' : 'AM';
               h = h % 12; if (h === 0) h = 12;
