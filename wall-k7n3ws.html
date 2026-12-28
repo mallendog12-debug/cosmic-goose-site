@@ -1489,18 +1489,18 @@
         // live Open-Meteo response); fetchLiveWeather() below replaces it
         // with live data on load and retries on failure.
         var WX = {
-          fetchedLabel: 'Dec 27', nowDate: '2026-12-27', nowTemp: 34, nowCode: 3,
+          fetchedLabel: 'Dec 28', nowDate: '2026-12-28', nowTemp: 42, nowCode: 51,
           days: [
-            { d: '2026-12-27', code: 3, hi: 45, lo: 33, pop: 7 },
-            { d: '2026-12-28', code: 63, hi: 44, lo: 39, pop: 100 },
-            { d: '2026-12-29', code: 55, hi: 43, lo: 36, pop: 85 },
-            { d: '2026-12-30', code: 3, hi: 40, lo: 32, pop: 11 },
-            { d: '2026-12-31', code: 1, hi: 43, lo: 31, pop: 1 },
-            { d: '2027-01-01', code: 53, hi: 44, lo: 33, pop: 10 },
-            { d: '2027-01-02', code: 73, hi: 37, lo: 27, pop: 10 },
-            { d: '2027-01-03', code: 0, hi: 35, lo: 25, pop: 4 },
-            { d: '2027-01-04', code: 0, hi: 37, lo: 24, pop: 9 },
-            { d: '2027-01-05', code: 2, hi: 45, lo: 27, pop: 34 }
+            { d: '2026-12-28', code: 63, hi: 47, lo: 40, pop: 100 },
+            { d: '2026-12-29', code: 55, hi: 44, lo: 35, pop: 42 },
+            { d: '2026-12-30', code: 3, hi: 40, lo: 33, pop: 42 },
+            { d: '2026-12-31', code: 3, hi: 46, lo: 32, pop: 0 },
+            { d: '2027-01-01', code: 51, hi: 45, lo: 31, pop: 3 },
+            { d: '2027-01-02', code: 3, hi: 44, lo: 31, pop: 7 },
+            { d: '2027-01-03', code: 0, hi: 39, lo: 29, pop: 4 },
+            { d: '2027-01-04', code: 3, hi: 42, lo: 28, pop: 12 },
+            { d: '2027-01-05', code: 51, hi: 42, lo: 35, pop: 25 },
+            { d: '2027-01-06', code: 73, hi: 43, lo: 26, pop: 30 }
           ]
         };
         var WX_LABEL = {
@@ -1774,12 +1774,13 @@
           { d: '2027-01-12', time: '8:45 AM', title: 'LW Hero Breakfast', where: 'Lakewood ES' }
         ];
         var COMING_EVENTS = [
-          { d: '2026-12-27', time: '8:00 AM', title: 'Pay Orange and Rockland', where: '' },
-          { d: '2026-12-27', time: '9:00 AM', title: 'Powerlifting: 9:00 AM', where: 'Rising Legends Academy of Fitness' },
+          { d: '2026-12-28', time: '9:30 AM', title: 'Fitness 101: 9:30 AM', where: 'Rising Legends Academy of Fitness' },
+          { d: '2026-12-28', time: '12:15 PM', title: 'Gameday Mens Health - West Nyack', where: 'Gameday Mens Health, West Nyack, NY' },
           { d: '2026-12-29', time: '9:00 AM', title: 'LinkedIn post: Tingley New Year', where: '' },
           { d: '2027-01-01', title: 'New Year&rsquo;s Day', where: '' },
           { d: '2027-01-01', time: '9:00 AM', title: 'LinkedIn post: Personal #6', where: '' },
-          { d: '2027-01-15', time: '9:00 AM', title: 'LinkedIn post: Personal #7', where: '' }
+          { d: '2027-01-15', time: '9:00 AM', title: 'LinkedIn post: Personal #7', where: '' },
+          { d: '2027-01-18', title: 'Martin Luther King Jr. Day', where: '' }
         ];
         var FLAG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" fill="#fbbf24"/></svg>';
         function renderEventList(el, list, heroFirst, emptyWhat, emptyWhere) {
